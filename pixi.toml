@@ -4,6 +4,34 @@ version = "0.4.0"
 channels = ["https://conda.modular.com/max/", "conda-forge"]
 platforms = [{ name = "linux-glibc235", subdir = "linux-64", glibc = "2.35" }, "osx-arm64"]
 requires-pixi = ">=0.87.0"
+preview = ["pixi-build"]
+
+[package]
+name = "mojo-bindgen"
+version = "0.4.0"
+
+[package.build]
+backend = { name = "pixi-build-mojo", version = "0.3.*" }
+
+[package.build.config]
+bins = [{ name = "mojo-bindgen", path = "src/main.mojo", extra-args = ["--Werror", "-O3", "-I", "src"] }]
+
+[package.build.target.linux-64.config]
+bins = [{ name = "mojo-bindgen", path = "src/main.mojo", extra-args = ["--Werror", "-O3", "--target-cpu", "x86-64-v3", "-I", "src"] }]
+
+[package.build-dependencies]
+mojo-compiler = "==1.3.0"
+
+[package.host-dependencies."if(host_platform == 'linux-64')"]
+libclang_mojo = { url = "https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/libclang_mojo-0.3.0-mojo1_3_0_linux_64_1.conda", sha256 = "efe4098d7f14d44eec76747541d7b70668a644db787aeef6e1f5215102705577" }
+
+[package.host-dependencies."if(host_platform == 'osx-arm64')"]
+libclang_mojo = { url = "https://github.com/MoSafi2/mojo_libclang/releases/download/v0.3.0/libclang_mojo-0.3.0-mojo1_3_0_osx_arm64_1.conda", sha256 = "613e1fd905214bb65c72d13e7c8120e1b3a0c6f0cd377f7e91190dd0c0f374bd" }
+
+# Loaded at run time: libclang, and clang's resource headers.
+[package.run-dependencies]
+libclang = "18.*"
+clang = "18.*"
 
 [dependencies]
 mojo = "==1.3.0"
